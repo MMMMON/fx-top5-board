@@ -1,0 +1,348 @@
+{
+  "synced_at": "2026-12-21 03:47:56",
+  "source": "Doo Prime MT4 symbols.raw (DPrimeVU-Live 2)",
+  "specs": {
+    "AUDCAD.s": {
+      "symbol": "AUDCAD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 2.284,
+      "swap_short": -7.89075
+    },
+    "AUDCHF.s": {
+      "symbol": "AUDCHF.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 3.327,
+      "swap_short": -9.77235
+    },
+    "AUDJPY.s": {
+      "symbol": "AUDJPY.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -0.05263,
+      "swap_short": -13.3812
+    },
+    "AUDNZD.s": {
+      "symbol": "AUDNZD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 1.6965,
+      "swap_short": -9.89835
+    },
+    "AUDUSD.s": {
+      "symbol": "AUDUSD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 0.1055,
+      "swap_short": -2.3142
+    },
+    "CADJPY.s": {
+      "symbol": "CADJPY.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 1.365,
+      "swap_short": -6.1215
+    },
+    "CHFJPY.s": {
+      "symbol": "CHFJPY.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -11.193,
+      "swap_short": 2.375
+    },
+    "EURAUD.s": {
+      "symbol": "EURAUD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -13.10505,
+      "swap_short": 4.496
+    },
+    "EURCAD.s": {
+      "symbol": "EURCAD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -1.16865,
+      "swap_short": -1.4616
+    },
+    "EURCHF.s": {
+      "symbol": "EURCHF.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 2.9855,
+      "swap_short": -8.9607
+    },
+    "EURGBP.s": {
+      "symbol": "EURGBP.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -4.24935,
+      "swap_short": 1.319
+    },
+    "EURJPY.s": {
+      "symbol": "EURJPY.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 2.5695,
+      "swap_short": -8.4231
+    },
+    "EURNZD.s": {
+      "symbol": "EURNZD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -6.5835,
+      "swap_short": -1.67475
+    },
+    "EURUSD.s": {
+      "symbol": "EURUSD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -8.0661,
+      "swap_short": 1.857
+    },
+    "FRA40.s": {
+      "symbol": "FRA40.s",
+      "digits": 2,
+      "point": 0.01,
+      "contract_size": 10.0,
+      "swap_mode": 2,
+      "swap_long": -8.0,
+      "swap_short": -8.0
+    },
+    "GBPAUD.s": {
+      "symbol": "GBPAUD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -6.50895,
+      "swap_short": 1.868
+    },
+    "GBPCAD.s": {
+      "symbol": "GBPCAD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 2.8775,
+      "swap_short": -9.30825
+    },
+    "GBPCHF.s": {
+      "symbol": "GBPCHF.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 5.546,
+      "swap_short": -15.7752
+    },
+    "GBPJPY.s": {
+      "symbol": "GBPJPY.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 7.021,
+      "swap_short": -18.837
+    },
+    "GBPNZD.s": {
+      "symbol": "GBPNZD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 1.928,
+      "swap_short": -13.28985
+    },
+    "GBPUSD.s": {
+      "symbol": "GBPUSD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -2.1231,
+      "swap_short": -1.32825
+    },
+    "GER40.s": {
+      "symbol": "GER40.s",
+      "digits": 2,
+      "point": 0.01,
+      "contract_size": 10.0,
+      "swap_mode": 2,
+      "swap_long": -8.0,
+      "swap_short": -8.0
+    },
+    "HK50.s": {
+      "symbol": "HK50.s",
+      "digits": 2,
+      "point": 0.01,
+      "contract_size": 10.0,
+      "swap_mode": 2,
+      "swap_long": -8.0,
+      "swap_short": -8.0
+    },
+    "JPN225.s": {
+      "symbol": "JPN225.s",
+      "digits": 2,
+      "point": 0.01,
+      "contract_size": 100.0,
+      "swap_mode": 2,
+      "swap_long": -8.0,
+      "swap_short": -8.0
+    },
+    "NAS100.s": {
+      "symbol": "NAS100.s",
+      "digits": 2,
+      "point": 0.01,
+      "contract_size": 10.0,
+      "swap_mode": 2,
+      "swap_long": -8.0,
+      "swap_short": -8.0
+    },
+    "NZDCAD.s": {
+      "symbol": "NZDCAD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -1.16655,
+      "swap_short": -3.10695
+    },
+    "NZDCHF.s": {
+      "symbol": "NZDCHF.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 1.642,
+      "swap_short": -5.9115
+    },
+    "NZDJPY.s": {
+      "symbol": "NZDJPY.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 1.6885,
+      "swap_short": -6.53415
+    },
+    "NZDUSD.s": {
+      "symbol": "NZDUSD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": -2.4444,
+      "swap_short": 0.5465
+    },
+    "SP500.s": {
+      "symbol": "SP500.s",
+      "digits": 2,
+      "point": 0.01,
+      "contract_size": 10.0,
+      "swap_mode": 2,
+      "swap_long": -8.0,
+      "swap_short": -8.0
+    },
+    "US30.s": {
+      "symbol": "US30.s",
+      "digits": 2,
+      "point": 0.01,
+      "contract_size": 10.0,
+      "swap_mode": 2,
+      "swap_long": -8.0,
+      "swap_short": -8.0
+    },
+    "USDCAD.s": {
+      "symbol": "USDCAD.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 2.752,
+      "swap_short": -8.8116
+    },
+    "USDCHF.s": {
+      "symbol": "USDCHF.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 4.602,
+      "swap_short": -13.0767
+    },
+    "USDCNH.s": {
+      "symbol": "USDCNH.s",
+      "digits": 5,
+      "point": 1e-05,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 21.7225,
+      "swap_short": -66.97635
+    },
+    "USDJPY.s": {
+      "symbol": "USDJPY.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 100000.0,
+      "swap_mode": 0,
+      "swap_long": 5.621,
+      "swap_short": -17.13495
+    },
+    "XAGUSD.s": {
+      "symbol": "XAGUSD.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 1000.0,
+      "swap_mode": 0,
+      "swap_long": -9.345,
+      "swap_short": 1.346
+    },
+    "XAUUSD.s": {
+      "symbol": "XAUUSD.s",
+      "digits": 2,
+      "point": 0.01,
+      "contract_size": 100.0,
+      "swap_mode": 0,
+      "swap_long": -51.8595,
+      "swap_short": 33.7535
+    },
+    "XTIUSD.s": {
+      "symbol": "XTIUSD.s",
+      "digits": 3,
+      "point": 0.001,
+      "contract_size": 1000.0,
+      "swap_mode": 0,
+      "swap_long": 24.225,
+      "swap_short": -119.2485
+    }
+  }
+}
