@@ -384,7 +384,7 @@ def run_cloud_refresh(force: bool = False):
             "pools": pools,
         })
 
-        if sym_recent or len(near_triggers) > near_before:
+        if sym_rec or len(near_triggers) > near_before:
             s0 = max(0, len(c) - 60)
             bars_arr = []
             for b in range(s0, len(c)):
