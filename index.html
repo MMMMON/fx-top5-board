@@ -350,6 +350,7 @@
       <a class="btn-pdf" id="btnPdfAtlas" href="./Top5_Strategy_Visual_Guide_Atlas.pdf" target="_blank" rel="noopener" style="display:none;">📄 下载本地 PDF 图册</a>
       <span class="muted mono" id="countdownText" style="font-size:11px;"></span>
       <button id="btnAutoRefresh" class="sm" title="每60秒自动重新扫描">自动刷新: 开</button>
+      <button id="btnCloudRefresh" class="primary" style="display:none;" title="触发 GitHub Actions 重新拉取最新收盘行情并更新看板">⚡ 云端重算行情</button>
       <button id="btnRefresh" class="primary">立即扫描 MT4</button>
       <button id="btnTelegram">推送 Telegram</button>
     </div>
@@ -673,6 +674,51 @@
     </div>
   </div>
 
+  <!-- CLOUD REFRESH MODAL -->
+  <div class="modal-backdrop" id="cloudRefreshModal">
+    <div class="modal-box" style="width:min(540px,100%);">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0;font-size:16px;">⚡ 手动触发云端重算行情</h3>
+          <div class="muted" style="font-size:12px;margin-top:2px;">调用 GitHub Actions 重新拉取最新已收盘 D1 数据并推送 Telegram</div>
+        </div>
+        <button class="sm" id="btnCloseCloudModal">✕ 关闭</button>
+      </div>
+
+      <div id="cloudStatusBox" style="background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.65;margin-bottom:12px;">
+        正在读取最新云端任务状态...
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+          <input type="checkbox" id="chkCloudForce" checked />
+          <span>即使日期未变也强制重抓并刷新时间戳（<code>force=true</code>）</span>
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button id="btnTriggerCloudNow" class="primary">🚀 立即在页面内触发云端刷新</button>
+          <a class="btn-pdf" href="https://github.com/MMMMON/fx-top5-board/actions/workflows/daily-refresh.yml" target="_blank" rel="noopener">↗ 前往 GitHub Actions 手动点 Run workflow</a>
+        </div>
+      </div>
+
+      <div id="cloudProgressLog" class="muted mono" style="display:none;background:#0d1520;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:11.5px;line-height:1.55;margin-bottom:12px;white-space:pre-wrap;"></div>
+
+      <details id="cloudTokenDetails" style="background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;">
+        <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;">
+          <span>🔑 本机浏览器 GitHub Token 配置（可选）</span>
+          <span class="badge badge-muted" id="ghPatState">未配置</span>
+        </summary>
+        <div class="muted" style="font-size:11.5px;line-height:1.55;margin:8px 0;">
+          仅保存在当前浏览器的 <code>localStorage</code>，不会上传至任何第三方服务器或仓库。创建 Fine-grained PAT 时只需授权单仓 <code>MMMMON/fx-top5-board</code> 的 <strong>Actions: Read and write</strong> 权限即可实现页面内一键触发。
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="password" id="inputGhPat" placeholder="粘贴 github_pat_... 或 ghp_..." style="flex:1;min-width:200px;" />
+          <button class="sm primary" id="btnSaveGhPat">保存</button>
+          <button class="sm danger" id="btnClearGhPat">清除</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
   <footer class="footer">
     数据声明：行情与 Swap 直接读取自 Doo Prime MT4 历史文件及 <code>symbols.raw</code>；绩效统计源自 <code>reports/top8_paradigms_summary.json</code> 与 <code>reports/top8_trades/*.csv</code>（Std 成本口径）。历史实测不代表未来收益保证，请严格遵守仓位与回撤熔断红线。
   </footer>
@@ -687,6 +733,10 @@
 (function () {
   const LS_CFG_KEY = "top5_dashboard_cfg_v1";
   const LS_POS_KEY = "top5_dashboard_pos_v1";
+  const LS_PAT_KEY = "top5_dashboard_gh_pat_v1";
+  const GH_OWNER = "MMMMON";
+  const GH_REPO = "fx-top5-board";
+  const GH_WF_FILE = "daily-refresh.yml";
   const IS_SNAPSHOT = !!window.__INITIAL_SCAN_DATA__;
   const IS_LOCAL_API = !IS_SNAPSHOT && (location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.protocol === "http:";
   const IS_WEB_PAGES = !IS_SNAPSHOT && !IS_LOCAL_API;
@@ -696,6 +746,7 @@
   let autoRefreshOn = IS_LOCAL_API || IS_WEB_PAGES;
   let countdownSec = REFRESH_INTERVAL_SEC;
   let timerHandle = null;
+  let cloudPollTimer = null;
   let recentStratFilter = "ALL";
   let watchSortCol = "symbol";
   let watchSortAsc = true;
@@ -1716,7 +1767,7 @@
       return;
     }
     const btn = document.getElementById("btnRefresh");
-    const idleLabel = IS_LOCAL_API ? "立即扫描 MT4" : "刷新网页数据";
+    const idleLabel = IS_LOCAL_API ? "立即扫描 MT4" : "🔄 刷新数据";
     const endpoint = IS_LOCAL_API ? ("/api/scan?t=" + Date.now()) : ("./data.json?t=" + Date.now());
     btn.disabled = true;
     btn.textContent = IS_LOCAL_API ? "扫描中..." : "刷新中...";
@@ -1732,6 +1783,150 @@
     } finally {
       btn.disabled = false;
       btn.textContent = idleLabel;
+    }
+  }
+
+  function updateGhPatBadge() {
+    const pat = (localStorage.getItem(LS_PAT_KEY) || "").trim();
+    const badge = document.getElementById("ghPatState");
+    const input = document.getElementById("inputGhPat");
+    if (!badge) return;
+    if (pat) {
+      badge.className = "badge badge-green";
+      badge.textContent = "已配置（仅存本机）";
+      if (input) input.placeholder = "已保存 Token（如需更换可直接粘贴新值）";
+    } else {
+      badge.className = "badge badge-muted";
+      badge.textContent = "未配置";
+      if (input) input.placeholder = "粘贴 github_pat_... 或 ghp_...";
+    }
+  }
+
+  function stopCloudPoll() {
+    if (cloudPollTimer) {
+      clearInterval(cloudPollTimer);
+      cloudPollTimer = null;
+    }
+  }
+
+  function setCloudProgress(msg) {
+    const el = document.getElementById("cloudProgressLog");
+    if (!el) return;
+    if (!msg) {
+      el.style.display = "none";
+      el.textContent = "";
+      return;
+    }
+    el.style.display = "block";
+    el.textContent = msg;
+  }
+
+  async function fetchLatestCloudRun() {
+    const box = document.getElementById("cloudStatusBox");
+    if (!box) return null;
+    const meta = (scanData && scanData.meta) || {};
+    const curLine = `当前看板：收线 ${esc(meta.signal_bar_date || "—")} · 刷新时间 ${esc(meta.generated_at || "—")}`;
+    const headers = { "Accept": "application/vnd.github+json" };
+    const pat = (localStorage.getItem(LS_PAT_KEY) || "").trim();
+    if (pat) headers["Authorization"] = `Bearer ${pat}`;
+    try {
+      const resp = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WF_FILE}/runs?per_page=1`, { headers, cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const run = (data.workflow_runs && data.workflow_runs[0]) || null;
+      if (!run) {
+        box.innerHTML = `<div>${curLine}</div><div class="muted">暂无历史云端运行记录。</div>`;
+        return null;
+      }
+      const st = run.status === "completed" ? (run.conclusion === "success" ? "成功" : (run.conclusion || "失败")) : (run.status === "in_progress" ? "运行中" : "排队中");
+      const cls = run.status === "completed" ? (run.conclusion === "success" ? "badge-green" : "badge-amber") : "badge-accent";
+      const tStr = run.updated_at ? new Date(run.updated_at).toLocaleString() : "—";
+      box.innerHTML = `<div>${curLine}</div><div style="margin-top:4px;">最近云端任务：<span class="badge ${cls}">${esc(st)}</span> · ${esc(tStr)} · <a href="${esc(run.html_url || "#")}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">查看日志 ↗</a></div>`;
+      return run;
+    } catch (e) {
+      box.innerHTML = `<div>${curLine}</div><div class="muted" style="margin-top:4px;">读取 Actions 状态失败：${esc(e.message)}</div>`;
+      return null;
+    }
+  }
+
+  async function triggerCloudRefresh() {
+    const pat = (localStorage.getItem(LS_PAT_KEY) || "").trim();
+    if (!pat) {
+      const details = document.getElementById("cloudTokenDetails");
+      if (details) details.open = true;
+      toast("请先填入本机 GitHub Token，或点击下方免配置直达 GitHub 手动运行", 4500);
+      return;
+    }
+    stopCloudPoll();
+    const btn = document.getElementById("btnTriggerCloudNow");
+    const forceChecked = !!document.getElementById("chkCloudForce").checked;
+    const prevGenAt = (scanData && scanData.meta && scanData.meta.generated_at) || "";
+    btn.disabled = true;
+    btn.textContent = "派发中...";
+    setCloudProgress("正在向 GitHub Actions 发送刷新请求...");
+    try {
+      const resp = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WF_FILE}/dispatches`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${pat}`,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main", inputs: { force: forceChecked ? "true" : "false" } }),
+      });
+      if (resp.status === 401 || resp.status === 403) {
+        const details = document.getElementById("cloudTokenDetails");
+        if (details) details.open = true;
+        setCloudProgress(`❌ 权限失败（HTTP ${resp.status}）：请检查 Token 是否有效，且已授权 ${GH_OWNER}/${GH_REPO} 的 Actions: Read and write 权限。`);
+        toast("Token 无效或缺少 Actions 读写权限", 4500);
+        return;
+      }
+      if (resp.status !== 204 && !resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      setCloudProgress("✅ 已成功派发云端刷新任务！正在每 5 秒轮询进度与 data.json（最长 150 秒）...");
+      toast("已触发云端重算，预计 30~90 秒更新完成", 4000);
+      let round = 0;
+      const maxRounds = 30;
+      cloudPollTimer = setInterval(async () => {
+        round += 1;
+        try {
+          const dResp = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+          if (dResp.ok) {
+            const newData = await dResp.json();
+            const newGenAt = (newData && newData.meta && newData.meta.generated_at) || "";
+            if (newGenAt && newGenAt !== prevGenAt) {
+              stopCloudPoll();
+              scanData = newData;
+              countdownSec = REFRESH_INTERVAL_SEC;
+              renderAll();
+              await fetchLatestCloudRun();
+              setCloudProgress(`✅ 云端刷新完成并已加载最新数据！\n收线日期：${newData.meta.signal_bar_date} | 刷新时间：${newGenAt} | 新信号：${(newData.active_signals || []).length} 条`);
+              toast(`✅ 已加载最新云端数据：${newData.meta.signal_bar_date}（${(newData.active_signals || []).length} 条信号）`, 5000);
+              return;
+            }
+          }
+        } catch {}
+        const run = await fetchLatestCloudRun();
+        const runNote = run ? `${run.status}${run.conclusion ? "/" + run.conclusion : ""}` : "等待启动";
+        if (run && run.status === "completed" && run.conclusion && run.conclusion !== "success") {
+          stopCloudPoll();
+          setCloudProgress(`⚠️ 云端任务已结束但未成功（${run.conclusion}），请点击上方「查看日志 ↗」排查。`);
+          return;
+        }
+        setCloudProgress(`⏳ 等待云端重算并同步 GitHub Pages...（第 ${round}/${maxRounds} 次轮询 · 当前任务状态：${runNote}）`);
+        if (round >= maxRounds) {
+          stopCloudPoll();
+          setCloudProgress("ℹ️ 轮询已满 150 秒（GitHub Pages 部署可能略慢）。可稍后点击顶栏「🔄 刷新数据」查看最新结果。");
+        }
+      }, 5000);
+    } catch (e) {
+      setCloudProgress(`❌ 触发失败：${e.message}`);
+      toast("触发云端刷新失败：" + e.message, 4500);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🚀 立即在页面内触发云端刷新";
     }
   }
 
@@ -1866,8 +2061,45 @@
       if (pdfBtn) pdfBtn.style.display = "inline-flex";
     }
     if (IS_WEB_PAGES) {
-      document.getElementById("btnRefresh").textContent = "刷新网页数据";
+      const cloudBtn = document.getElementById("btnCloudRefresh");
+      if (cloudBtn) cloudBtn.style.display = "inline-flex";
+      const refreshBtn = document.getElementById("btnRefresh");
+      refreshBtn.classList.remove("primary");
+      refreshBtn.textContent = "🔄 刷新数据";
+      const tgBtn = document.getElementById("btnTelegram");
+      if (tgBtn) tgBtn.style.display = "none";
     }
+    updateGhPatBadge();
+    document.getElementById("btnCloudRefresh").addEventListener("click", () => {
+      document.getElementById("cloudRefreshModal").classList.add("open");
+      updateGhPatBadge();
+      fetchLatestCloudRun();
+    });
+    document.getElementById("btnCloseCloudModal").addEventListener("click", () => {
+      stopCloudPoll();
+      document.getElementById("cloudRefreshModal").classList.remove("open");
+    });
+    document.getElementById("cloudRefreshModal").addEventListener("click", e => {
+      if (e.target.id === "cloudRefreshModal") {
+        stopCloudPoll();
+        e.target.classList.remove("open");
+      }
+    });
+    document.getElementById("btnTriggerCloudNow").addEventListener("click", triggerCloudRefresh);
+    document.getElementById("btnSaveGhPat").addEventListener("click", () => {
+      const v = (document.getElementById("inputGhPat").value || "").trim();
+      if (!v) { toast("请输入有效的 GitHub Token"); return; }
+      localStorage.setItem(LS_PAT_KEY, v);
+      document.getElementById("inputGhPat").value = "";
+      updateGhPatBadge();
+      toast("✅ Token 已保存至当前浏览器 localStorage");
+    });
+    document.getElementById("btnClearGhPat").addEventListener("click", () => {
+      localStorage.removeItem(LS_PAT_KEY);
+      document.getElementById("inputGhPat").value = "";
+      updateGhPatBadge();
+      toast("已清除本机保存的 GitHub Token");
+    });
     document.getElementById("btnRefresh").addEventListener("click", () => fetchLiveScan(true));
     document.getElementById("btnAutoRefresh").addEventListener("click", () => {
       if (IS_SNAPSHOT) { toast("仅在线网页 / 本地实时服务模式支持自动刷新"); return; }

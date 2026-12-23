@@ -2,8 +2,10 @@ name: Daily Cloud Refresh (Top 5 FX Board)
 
 on:
   schedule:
-    # Tue-Sat 07:55 BJT (Mon-Fri 23:55 UTC)
-    - cron: '55 23 * * 1-5'
+    # Tue-Sat 00:17 UTC (08:17 BJT / 01:17 CET): after UTC midnight so closed D1 bar is included
+    - cron: '17 0 * * 2-6'
+    # Tue-Sat 06:17 UTC (14:17 BJT / 07:17 CET): idempotent backup in case first run was delayed/skipped
+    - cron: '17 6 * * 2-6'
   workflow_dispatch:
     inputs:
       force:
